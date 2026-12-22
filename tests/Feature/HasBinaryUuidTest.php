@@ -3,6 +3,7 @@
 namespace Spatie\BinaryUuid\Test\Feature;
 
 use Ramsey\Uuid\Uuid;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\BinaryUuid\Test\TestCase;
 use Spatie\BinaryUuid\Test\TestModel;
 
@@ -10,7 +11,7 @@ class HasBinaryUuidTest extends TestCase
 {
     use CreatesModel;
 
-    /** @test */
+    #[Test]
     public function it_generates_the_uuid_on_save()
     {
         $model = new TestModel();
@@ -22,7 +23,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertNotNull($model->uuid);
     }
 
-    /** @test */
+    #[Test]
     public function it_generates_the_uuid_when_set_via_uuid_text()
     {
         $uuid = Uuid::uuid1();
@@ -37,7 +38,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals((string) $uuid, $model->uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function it_finds_a_model_with_uuid_scope()
     {
         $uuid = Uuid::uuid1();
@@ -48,7 +49,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals((string) $uuid, $model->uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function it_finds_multiple_models_with_uuid_scope()
     {
         $uuid1 = Uuid::uuid1();
@@ -67,7 +68,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals((string) $uuid2, $models[1]->uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_query_a_relation_with_scope()
     {
         $uuid = Uuid::uuid1();
@@ -80,7 +81,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertNotNull($model);
     }
 
-    /** @test */
+    #[Test]
     public function it_decodes_columns_besides_primary_uuid_when_turned_to_an_array()
     {
         $uuid = Uuid::uuid1();
@@ -96,7 +97,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals($modelArray['relation_uuid'], $model->relation_uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function it_should_use_custom_suffix_when_specified()
     {
         $uuid = Uuid::uuid1();
@@ -112,7 +113,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals($modelArray['uuid'], $model->uuid_str);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_query_multiple_relations_with_scope()
     {
         $relationUuid1 = Uuid::uuid1();
@@ -132,7 +133,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertCount(2, $models);
     }
 
-    /** @test */
+    #[Test]
     public function it_prevents_double_decoding()
     {
         $uuid = Uuid::uuid1();
@@ -142,7 +143,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals($uuid, $decodedUuid);
     }
 
-    /** @test */
+    #[Test]
     public function it_prevents_double_encoding()
     {
         $uuid = Uuid::uuid1();
@@ -154,7 +155,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertEquals($encodeUuid, $decodedUuid);
     }
 
-    /** @test */
+    #[Test]
     public function it_generates_valid_routes()
     {
         $uuid = Uuid::uuid1();
@@ -163,32 +164,32 @@ class HasBinaryUuidTest extends TestCase
 
         app('router')->get('uuid-test/{model}')->name('uuid-test');
 
-        $this->assertContains("/uuid-test/{$uuid}", route('uuid-test', $model));
+        $this->assertStringContainsString("/uuid-test/{$uuid}", route('uuid-test', $model));
     }
 
-    /** @test */
+    #[Test]
     public function it_serialises_the_model_correctly()
     {
         $model = TestModel::create();
 
         $json = $model->toJson();
 
-        $this->assertContains($model->uuid_text, $json);
-        $this->assertNotContains($model->uuid, $json);
+        $this->assertStringContainsString($model->uuid_text, $json);
+        $this->assertStringNotContainsString($model->uuid, $json);
     }
 
-    /** @test */
+    #[Test]
     public function it_serialises_the_model_correctly_with_json_encode()
     {
         $model = TestModel::create();
 
         $json = json_encode($model);
 
-        $this->assertContains($model->uuid_text, $json);
-        $this->assertNotContains($model->uuid, $json);
+        $this->assertStringContainsString($model->uuid_text, $json);
+        $this->assertStringNotContainsString($model->uuid, $json);
     }
 
-    /** @test */
+    #[Test]
     public function it_prevents_decoding_the_uuid_when_the_model_does_not_exist()
     {
         $model = new TestModel;
@@ -197,7 +198,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertNull($model->uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function it_generates_uuids_in_binary_form()
     {
         $binaryUuid = TestModel::generateUuid();
@@ -205,7 +206,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertTrue(Uuid::isValid(TestModel::decodeUuid($binaryUuid)));
     }
 
-    /** @test */
+    #[Test]
     public function it_prevents_decoding_model_key_when_it_is_not_included_in_attributes()
     {
         $model = TestModel::create();
@@ -215,7 +216,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertFalse(isset($array[$model->getKeyName()]));
     }
 
-    /** @test */
+    #[Test]
     public function it_finds_a_model_from_its_textual_uuid_too()
     {
         $model = TestModel::create();
@@ -224,7 +225,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertTrue($model->is(TestModel::find($model->uuid_text)));
     }
 
-    /** @test */
+    #[Test]
     public function it_finds_many_models_from_their_textual_uuids()
     {
         $model1 = TestModel::create();
@@ -238,7 +239,7 @@ class HasBinaryUuidTest extends TestCase
         $this->assertCount(2, TestModel::findMany([$model1->uuid_text, $model3->uuid_text]));
     }
 
-    /** @test */
+    #[Test]
     public function it_finds_or_fails_a_model_from_its_textual_uuid()
     {
         $model = TestModel::create();

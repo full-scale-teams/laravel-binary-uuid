@@ -3,6 +3,7 @@
 namespace Spatie\BinaryUuid\Test\Feature;
 
 use Ramsey\Uuid\Uuid;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\BinaryUuid\Test\TestCase;
 use Spatie\BinaryUuid\Test\TestModel;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -11,7 +12,7 @@ class HasUuidPrimaryKeyTest extends TestCase
 {
     use CreatesModel;
 
-    /** @test */
+    #[Test]
     public function it_resolves_route_binding()
     {
         $uuid = Uuid::uuid1();
@@ -22,7 +23,7 @@ class HasUuidPrimaryKeyTest extends TestCase
         $this->assertEquals((string) $uuid, $resolvedModel->uuid_text);
     }
 
-    /** @test */
+    #[Test]
     public function laravel_resolves_route_binding_correctly()
     {
         $uuid = Uuid::uuid1();
